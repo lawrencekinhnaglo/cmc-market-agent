@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Market Desk — CMC market-data agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #12211c;
+      --paper: #f3efe4;
+      --blotter: #e7e0d0;
+      --rule: #d2c9b4;
+      --teal: #0f6e5b;
+      --teal-deep: #0b4f43;
+      --gold: #c9892b;
+      --gold-soft: #f4e2bf;
+      --down: #b1352c;
+      --up: #1a7a4c;
+      --muted: #6c6558;
+      --card: #fffcf6;
+      --shadow: 0 12px 40px rgba(18, 33, 28, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background:
+        radial-gradient(circle at 0 0, rgba(201, 137, 43, 0.08), transparent 28%),
+        linear-gradient(180deg, #f7f3ea 0%, var(--paper) 40%, #ece6d8 100%);
+      color: var(--ink);
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      letter-spacing: -0.01em;
+    }
+    .app {
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 20px 20px 16px;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 14px;
+    }
+    .brand h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 42px;
+      margin: 0;
+      line-height: 0.95;
+    }
+    .brand h1 em { font-style: italic; color: var(--teal-deep); }
+    .brand p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+    .mode {
+      min-width: 260px;
+      background: var(--gold-soft);
+      border: 1px solid #e1c57a;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .mode.live { background: #dceee7; border-color: #9ec9bb; }
+    .mode.keyless { background: #e7eef4; border-color: #b7c7d6; }
+    .mode .kicker {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal-deep);
+    }
+    .mode p { margin: 4px 0 0; font-size: 13px; }
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+      gap: 16px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 34px; }
+      header { flex-direction: column; align-items: stretch; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel h2 {
+      margin: 0;
+      padding: 12px 16px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      border-bottom: 1px solid var(--rule);
+      background: var(--blotter);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+    .chip, button, .send {
+      font: 500 13px/1 "IBM Plex Sans", sans-serif;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+    .chip:hover, button:hover, .send:hover { border-color: var(--teal); color: var(--teal-deep); }
+    .log {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg { max-width: 92%; }
+    .msg.user { align-self: flex-end; }
+    .bubble {
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      background: #fff;
+      white-space: pre-wrap;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+    .msg.user .bubble { background: var(--ink); color: #f6f1e6; border-color: var(--ink); }
+    .who { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .tools { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .tool {
+      border: 1px dashed #c8bda4;
+      background: #fbf7ee;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .ep {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      background: var(--ink);
+      color: #f3efe4;
+      padding: 2px 6px;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--rule);
+    }
+    textarea {
+      flex: 1;
+      resize: none;
+      min-height: 54px;
+      padding: 10px;
+      border: 1px solid var(--rule);
+      font: 14px/1.4 "IBM Plex Sans", sans-serif;
+      background: #fff;
+      color: var(--ink);
+    }
+    .send {
+      background: var(--teal);
+      color: #f6fbf8;
+      border-color: var(--teal-deep);
+      padding: 0 16px;
+    }
+    .send:disabled { opacity: 0.6; cursor: wait; }
+    .rail { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+    .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px; }
+    .stat { border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+    .stat span { display: block; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .stat strong { display: block; margin-top: 3px; font-family: "Instrument Serif", serif; font-size: 22px; font-weight: 400; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .hint { padding: 0 16px 16px; color: var(--muted); font-size: 12.5px; }
+    footer {
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    footer code { font-family: "IBM Plex Mono", monospace; }
+    .err { color: var(--down); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Market <em>Desk</em></h1>
+        <p>A CoinMarketCap market-data agent for quotes, screeners, and market context.</p>
+      </div>
+      <div class="mode" id="modeBox">
+        <div class="kicker" id="modeKicker">Checking source…</div>
+        <p id="modeCopy">Loading data mode.</p>
+      </div>
+    </header>
+    <div class="shell">
+      <section class="panel">
+        <h2>Desk chat</h2>
+        <div class="chips" id="chips"></div>
+        <div class="log" id="log"></div>
+        <form class="composer" id="form">
+          <textarea id="input" placeholder="Ask for a quote, a screener, a conversion, or a market brief…" required></textarea>
+          <button class="send" type="submit" id="send">Send</button>
+        </form>
+      </section>
+      <aside class="rail">
+        <section class="panel">
+          <h2>Market backdrop</h2>
+          <div class="statgrid" id="backdrop">
+            <div class="stat"><span>Status</span><strong>Loading…</strong></div>
+          </div>
+          <p class="hint" id="backdropHint">Pulls global metrics, Fear &amp; Greed, and the Altcoin Season Index.</p>
+        </section>
+        <section class="panel">
+          <h2>Track</h2>
+          <div class="statgrid">
+            <div class="stat"><span>Hackathon</span><strong>Build with CMC · Round 2</strong></div>
+            <div class="stat"><span>Category</span><strong>AI Agents and Automation</strong></div>
+          </div>
+          <p class="hint">Not financial advice. Figures are only as current as the selected data mode.</p>
+        </section>
+      </aside>
+    </div>
+    <footer>
+      <span>Local demo · no deployment required</span>
+      <span>Endpoints are shown on every tool card</span>
+    </footer>
+  </div>
+  <script>
+    const prompts = [
+      "Give me a market brief with BTC and ETH",
+      "What's the price of SOL and XRP?",
+      "Show today's top 5 gainers",
+      "What's the Fear and Greed backdrop?",
+      "Tell me about Bitcoin",
+      "Convert 0.5 BTC to USD and ETH"
+    ];
+    const chips = document.getElementById("chips");
+    const log = document.getElementById("log");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const send = document.getElementById("send");
+    const history = [];
+
+    prompts.forEach((text) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.textContent = text;
+      button.addEventListener("click", () => ask(text));
+      chips.appendChild(button);
+    });
+
+    function md(text) {
+      return text
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/(^|\n)_([^_\n]+)_(?=\n|$)/g, "$1<em>$2</em>");
+    }
+
+    function money(value, price) {
+      if (value == null || Number.isNaN(Number(value))) return "n/a";
+      const n = Number(value);
+      if (price && Math.abs(n) < 1) return n.toPrecision(4);
+      if (Math.abs(n) >= 1e12) return (n / 1e12).toFixed(2) + "T";
+      if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2) + "B";
+      if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function pct(value) {
+      if (value == null || Number.isNaN(Number(value))) return { text: "n/a", cls: "" };
+      const n = Number(value);
+      const text = (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+      return { text, cls: n > 0 ? "up" : n < 0 ? "down" : "" };
+    }
+
+    function addMessage(role, html, tools) {
+      const wrap = document.createElement("div");
+      wrap.className = "msg " + role;
+      wrap.innerHTML = `<div class="who">${role === "user" ? "You" : "Desk"}</div><div class="bubble">${html}</div>`;
+      if (tools && tools.length) {
+        const box = document.createElement("div");
+        box.className = "tools";
+        tools.forEach((run) => {
+          const endpoints = (run.result && (run.result.endpoints || [])).map((ep) => `<span class="ep">${ep}</span>`).join("");
+          const mode = run.result && run.result.data_mode ? ` · ${run.result.data_mode}` : "";
+          const err = run.result && !run.result.ok ? `<div class="err">${run.result.error || "failed"}</div>` : "";
+          const card = document.createElement("div");
+          card.className = "tool";
+          card.innerHTML = `<strong>${run.name}</strong>${mode}<div class="endpoints">${endpoints}</div>${err}`;
+          box.appendChild(card);
+        });
+        wrap.appendChild(box);
+      }
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function ask(text) {
+      const message = (text || input.value).trim();
+      if (!message) return;
+      input.value = "";
+      addMessage("user", md(message));
+      history.push({ role: "user", content: message });
+      send.disabled = true;
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, history })
+        });
+        const data = await res.json();
+        addMessage("desk", md(data.reply || "No reply"), data.tool_runs || []);
+        history.push({ role: "assistant", content: data.reply || "" });
+      } catch (err) {
+        addMessage("desk", "The local server could not complete that request.");
+      } finally {
+        send.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      ask();
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        ask();
+      }
+    });
+
+    function renderBackdrop(result) {
+      const data = result.data || {};
+      const g = data.global || {};
+      const fear = data.fear_and_greed || {};
+      const alt = data.altcoin_season || {};
+      const mcapChange = pct(g.total_market_cap_yesterday_percentage_change);
+      const items = [
+        ["Total market cap", money(g.total_market_cap), mcapChange.cls],
+        ["24h volume", money(g.total_volume_24h), pct(g.total_volume_24h_yesterday_percentage_change).cls],
+        ["BTC dominance", (g.btc_dominance != null ? Number(g.btc_dominance).toFixed(2) + "%" : "n/a"), ""],
+        ["ETH dominance", (g.eth_dominance != null ? Number(g.eth_dominance).toFixed(2) + "%" : "n/a"), ""],
+        ["Fear & Greed", (fear.value != null ? fear.value + " · " + (fear.value_classification || "") : "n/a"), ""],
+        ["Altcoin Season", (alt.altcoin_index != null ? String(alt.altcoin_index) : "n/a"), ""]
+      ];
+      document.getElementById("backdrop").innerHTML = items.map(([label, value, cls]) =>
+        `<div class="stat"><span>${label}</span><strong class="${cls}">${value}</strong></div>`
+      ).join("");
+      if (result.disclaimer) document.getElementById("backdropHint").textContent = result.disclaimer;
+    }
+
+    async function boot() {
+      const status = await fetch("/api/status").then((r) => r.json());
+      const box = document.getElementById("modeBox");
+      const kicker = document.getElementById("modeKicker");
+      const copy = document.getElementById("modeCopy");
+      if (status.data_mode === "pro") {
+        box.classList.add("live");
+        kicker.textContent = "Live Pro API";
+        copy.textContent = "Using authenticated CoinMarketCap Pro requests via CMC_API_KEY.";
+      } else if (status.data_mode === "keyless") {
+        box.classList.add("keyless");
+        kicker.textContent = "Keyless public API";
+        copy.textContent = "Using the rate-limited public CMC API. This is live data, but not the Pro key path.";
+      } else {
+        kicker.textContent = "Fixture snapshot — not live prices";
+        copy.textContent = "Frozen keyless capture from 29 Nov 2026, 22:27–22:30 HKT. Do not treat these prices as current.";
+      }
+      const backdrop = await fetch("/api/tools/get_market_backdrop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ arguments: {} })
+      }).then((r) => r.json());
+      renderBackdrop(backdrop);
+      addMessage("desk", md(
+        "Welcome to Market Desk. Ask for a quote, screen the tape, convert an amount, or request a brief. " +
+        (status.data_mode === "fixtures"
+          ? "This session is on a clearly labeled fixture snapshot, not live prices."
+          : "This session is reading live CoinMarketCap data.")
+      ));
+    }
+
+    boot().catch(() => {
+      document.getElementById("modeKicker").textContent = "Server unreachable";
+      document.getElementById("modeCopy").textContent = "Start the local app with python -m cmc_market_agent serve";
+    });
+  </script>
+</body>
+</html>

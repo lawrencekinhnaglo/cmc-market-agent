@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cmc-market-agent"
+version = "0.1.0"
+description = "CMC Market Desk — a market-data agent that puts live CoinMarketCap data in front of an LLM (MCP server + demo chat)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Lawrence Macquarie" }]
+keywords = ["coinmarketcap", "mcp", "crypto", "market-data", "hackathon"]
+dependencies = [
+  "httpx>=0.27",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "mcp>=1.8",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+cmc-market-agent = "cmc_market_agent.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cmc_market_agent"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src/cmc_market_agent" = "cmc_market_agent"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "src/cmc_market_agent",
+  "web",
+  "fixtures",
+  "evidence",
+  "README.md",
+  "LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

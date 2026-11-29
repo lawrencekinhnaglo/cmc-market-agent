@@ -1,0 +1,56 @@
+{
+  "label": "FIXTURE SNAPSHOT \u2014 not live market data",
+  "source": "CoinMarketCap Keyless Public API",
+  "source_base": "https://pro-api.coinmarketcap.com/public-api",
+  "note": "These files are frozen responses captured without an API key while building the project. They are used only when CMC_DATA_MODE=fixtures (the default if CMC_API_KEY is unset). Do not treat the prices as current.",
+  "files": {
+    "/v3/cryptocurrency/listings/latest": {
+      "file": "v3_cryptocurrency_listings_latest.json",
+      "captured_at_utc": "2026-11-29T14:30:13.714Z",
+      "http_status": 200,
+      "request": "GET /public-api/v3/cryptocurrency/listings/latest?limit=15&convert=USD&sort=market_cap"
+    },
+    "/v3/cryptocurrency/quotes/latest": {
+      "file": "v3_cryptocurrency_quotes_latest.json",
+      "captured_at_utc": "2026-11-29T14:27:27.965Z",
+      "http_status": 200,
+      "request": "GET /public-api/v3/cryptocurrency/quotes/latest?symbol=BTC,ETH&convert=USD&skip_invalid=true",
+      "note": "Returned 20 assets that share the BTC or ETH tickers, not just Bitcoin and Ethereum."
+    },
+    "/v1/global-metrics/quotes/latest": {
+      "file": "v1_global_metrics_quotes_latest.json",
+      "captured_at_utc": "2026-11-29T14:27:30.324Z",
+      "http_status": 200,
+      "request": "GET /public-api/v1/global-metrics/quotes/latest?convert=USD"
+    },
+    "/v3/fear-and-greed/latest": {
+      "file": "v3_fear_and_greed_latest.json",
+      "captured_at_utc": "2026-11-29T14:27:32.517Z",
+      "http_status": 200,
+      "request": "GET /public-api/v3/fear-and-greed/latest"
+    },
+    "/v1/altcoin-season-index/latest": {
+      "file": "v1_altcoin_season_index_latest.json",
+      "captured_at_utc": "2026-11-29T14:27:34.757Z",
+      "http_status": 200,
+      "request": "GET /public-api/v1/altcoin-season-index/latest"
+    },
+    "/v2/cryptocurrency/info": {
+      "file": "v2_cryptocurrency_info.json",
+      "captured_at_utc": "2026-11-29T14:27:37.020Z",
+      "http_status": 200,
+      "request": "GET /public-api/v2/cryptocurrency/info?id=1,1027",
+      "note": "Snapshot only includes Bitcoin (id 1) and Ethereum (id 1027)."
+    }
+  },
+  "not_captured": [
+    {
+      "endpoint": "/v2/tools/price-conversion",
+      "reason": "Keyless call returned HTTP 429, error_code 1022 (anonymous access limit) at 2026-11-29T14:27:39.596Z. Fixture conversions are computed from this snapshot's quote prices and clearly labeled as derived, not as a live convert response."
+    },
+    {
+      "endpoint": "/v3/index/cmc100-latest",
+      "reason": "Same keyless 1022 limit at 2026-11-29T14:27:41.851Z. This endpoint is not used by the agent."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+HTTP/2 429 
+content-type: application/json
+content-length: 231
+date: Sun, 29 Nov 2026 14:27:41 GMT
+x-traefik-route: cmc-proapi-public-service
+server: nginx
+x-envoy-decorator-operation: cmc-pro-api-service-trial.cmc-backend.svc.cluster.local:9700/*
+x-envoy-upstream-service-time: 5
+x-server-traceid: bb45191ae94843bc1677e287f7617959
+x-cache: Error from cloudfront
+via: 1.1 be1c65ef44cd2c4cae9eeabb07ce35a4.cloudfront.net (CloudFront)
+x-amz-cf-pop: IAD55-P7
+x-amz-cf-id: UfpZYCDf3FVo0PY_ODzQzDGYwoSzUvFt0tQOErGJyF2pT5tpPSrSAQ==
+
