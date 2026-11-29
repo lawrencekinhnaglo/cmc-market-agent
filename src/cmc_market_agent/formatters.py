@@ -119,6 +119,11 @@ def _format_conversion(result: dict[str, Any]) -> str:
         lines.append(f"- {_num(item.get('amount'), 8)} {item.get('currency')}")
     if data.get("derived_from_fixture"):
         lines.append("This conversion was derived from the fixture snapshot's USD prices, not a live convert call.")
+    if data.get("single_convert_fallback"):
+        lines.append(
+            "The Pro plan allows only one convert currency per request, so this answer "
+            "was composed from one successful single-convert call per target."
+        )
     return "\n".join(lines)
 
 

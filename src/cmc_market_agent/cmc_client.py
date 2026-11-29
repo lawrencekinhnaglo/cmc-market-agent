@@ -122,10 +122,23 @@ class CmcClient:
         id: str | None = None,
         convert: str = "USD",
     ) -> dict[str, Any]:
-        return self.request(
-            "/v2/tools/price-conversion",
-            {"amount": amount, "symbol": symbol, "id": id, "convert": convert},
-        )
+        targets = [item.strip().upper() for item in str(convert or "USD").split(",") if item.strip()]
+        if not targets:
+            targets = ["USD"]
+        params = {"amount": amount, "symbol": symbol, "id": id, "convert": ",".join(targets)}
+        try:
+            return self.request("/v2/tools/price-conversion", params)
+        except CmcApiError as exc:
+            if len(targets) <= 1 or not _is_single_convert_plan_limit(exc):
+                raise
+            parts = [
+                self.request(
+                    "/v2/tools/price-conversion",
+                    {"amount": amount, "symbol": symbol, "id": id, "convert": target},
+                )
+                for target in targets
+            ]
+            return _merge_conversion_payloads(parts, targets)
 
     def _from_http(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
         if self.mode is DataMode.PRO:
@@ -439,6 +452,59 @@ class CmcClient:
                 f"Captured from the Keyless Public API at {entry.get('captured_at_utc') or 'unknown time'}."
             ),
         }
+
+
+def _is_single_convert_plan_limit(exc: CmcApiError) -> bool:
+    """Basic-plan conversions may only take one `convert` currency per request."""
+    message = str(exc).lower()
+    return exc.status_code == 400 and "limited to 1 convert" in message
+
+
+def _merge_conversion_payloads(parts: list[dict[str, Any]], targets: list[str]) -> dict[str, Any]:
+    """Compose one price-conversion payload from successful single-convert calls."""
+    first = parts[0]
+    merged = dict(first)
+    status = dict(first.get("status") or {})
+    status["credit_count"] = sum(int((part.get("status") or {}).get("credit_count") or 0) for part in parts)
+    status["notice"] = (
+        "The authenticated Pro plan rejected multiple convert currencies in one call "
+        "(HTTP 400, 'Your plan is limited to 1 convert options'). "
+        "This result was composed from one successful single-convert request per target: "
+        + ", ".join(targets) + "."
+    )
+    merged["status"] = status
+
+    def _data_row(payload: dict[str, Any]) -> dict[str, Any]:
+        data = payload.get("data") or {}
+        if isinstance(data, list):
+            return data[0] if data else {}
+        return data if isinstance(data, dict) else {}
+
+    base_row = dict(_data_row(first))
+    quote = dict(base_row.get("quote") or {})
+    for part, target in zip(parts, targets):
+        row = _data_row(part)
+        part_quote = row.get("quote") or {}
+        if isinstance(part_quote, dict):
+            if target in part_quote:
+                quote[target] = part_quote[target]
+            else:
+                quote.update(part_quote)
+    base_row["quote"] = quote
+    # Preserve v2-by-symbol list shape when the first call used it.
+    if isinstance(first.get("data"), list):
+        rest = list(first.get("data") or [])
+        rest[0] = base_row
+        merged["data"] = rest
+    else:
+        merged["data"] = base_row
+    first_meta = dict(first.get("_meta") or {})
+    first_meta["single_convert_fallback"] = True
+    first_meta["fallback_targets"] = targets
+    first_meta["disclaimer"] = status["notice"]
+    merged["_meta"] = first_meta
+    merged["_single_convert_fallback"] = True
+    return merged
 
 
 def _clean_params(params: dict[str, Any]) -> dict[str, Any]:

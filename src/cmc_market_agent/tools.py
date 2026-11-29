@@ -271,35 +271,56 @@ class MarketDesk:
     ) -> dict[str, Any]:
         limit = max(1, min(int(limit), 50))
         start = max(1, int(start))
+        range_filters = {
+            "price_min": price_min,
+            "price_max": price_max,
+            "market_cap_min": market_cap_min,
+            "market_cap_max": market_cap_max,
+            "volume_24h_min": volume_24h_min,
+            "percent_change_24h_min": percent_change_24h_min,
+            "percent_change_24h_max": percent_change_24h_max,
+        }
+        # CMC applies min/max filters to the start/limit *page*, not the full
+        # market. To return `limit` rows that actually meet a floor, fetch a
+        # wider sorted window and slice after the filter.
+        has_range_filter = any(value not in (None, "") for value in range_filters.values())
+        fetch_limit = min(500, max(limit, 200)) if has_range_filter else limit
         payload = self.client.listings_latest(
             sort=sort,
             sort_dir=sort_dir,
-            limit=limit,
+            limit=fetch_limit,
             start=start,
             convert=convert,
             tag=tag,
-            price_min=price_min,
-            price_max=price_max,
-            market_cap_min=market_cap_min,
-            market_cap_max=market_cap_max,
-            volume_24h_min=volume_24h_min,
-            percent_change_24h_min=percent_change_24h_min,
-            percent_change_24h_max=percent_change_24h_max,
+            **range_filters,
         )
         rows = [summarize_asset(item, convert) for item in as_asset_list(payload.get("data"))]
+        if has_range_filter and len(rows) > limit:
+            rows = rows[:limit]
         meta = payload.get("_meta") or {}
         sort_scope = meta.get("sort_scope")
         if not sort_scope and self.client.mode is not DataMode.FIXTURES:
+            note = (
+                "Ranked by GET /v3/cryptocurrency/listings/latest with the requested "
+                "sort (not a local re-sort of a short top-market-cap slice)."
+            )
+            if has_range_filter:
+                note += (
+                    f" Min/max filters were applied to a {fetch_limit}-row sorted window "
+                    f"(CMC filters the requested page, not the entire market), then the "
+                    f"first {limit} matching rows were kept."
+                )
+            else:
+                note += (
+                    " Unfiltered percent_change_24h results can include illiquid or zero "
+                    "market-cap assets; pass volume_24h_min or market_cap_min to tighten."
+                )
             sort_scope = {
                 "mode": "endpoint",
                 "requested_sort": sort,
                 "matched_snapshot": True,
-                "note": (
-                    "Ranked by GET /v3/cryptocurrency/listings/latest with the requested "
-                    "sort (not a local re-sort of a short top-market-cap slice). "
-                    "Unfiltered percent_change_24h results can include illiquid or zero "
-                    "market-cap assets; pass volume_24h_min or market_cap_min to tighten."
-                ),
+                "fetch_limit": fetch_limit,
+                "note": note,
             }
         data = {
             "sort": sort,
@@ -440,10 +461,11 @@ class MarketDesk:
                 },
                 "conversions": conversions,
                 "derived_from_fixture": bool(payload.get("_derived_from_fixture")),
+                "single_convert_fallback": bool(payload.get("_single_convert_fallback")),
             },
         )
-        if payload.get("_derived_from_fixture"):
-            notice = (payload.get("status") or {}).get("notice")
+        notice = (payload.get("status") or {}).get("notice")
+        if payload.get("_derived_from_fixture") or payload.get("_single_convert_fallback"):
             result["disclaimer"] = notice or result.get("disclaimer")
         return result
 

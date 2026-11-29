@@ -1,0 +1,26 @@
+{
+  "label": "REDACTED real Pro API call \u2014 paste-ready for the README evidence section",
+  "captured_at_utc": "2026-11-29T15:21:04.846151Z",
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v3/fear-and-greed/latest",
+    "params": {},
+    "headers": {
+      "Accept": "application/json",
+      "X-CMC_PRO_API_KEY": "[REDACTED]"
+    }
+  },
+  "ok": true,
+  "error": null,
+  "response_status": {
+    "timestamp": "2026-11-29T15:21:04.740Z",
+    "error_code": "0",
+    "error_message": "",
+    "elapsed": 4,
+    "credit_count": 1
+  },
+  "response_data_excerpt": {
+    "value": 9,
+    "update_time": "2026-11-29T15:08:10.058Z"
+  }
+}

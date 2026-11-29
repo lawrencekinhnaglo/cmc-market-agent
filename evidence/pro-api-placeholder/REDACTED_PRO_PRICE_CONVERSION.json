@@ -1,0 +1,28 @@
+{
+  "label": "REDACTED real Pro API call \u2014 paste-ready for the README evidence section",
+  "captured_at_utc": "2026-11-29T15:25:15.409631Z",
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/tools/price-conversion",
+    "params": {
+      "amount": 1,
+      "symbol": "BTC",
+      "convert": "USD,ETH"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "X-CMC_PRO_API_KEY": "[REDACTED]"
+    }
+  },
+  "ok": false,
+  "error": "CmcApiError status_code=400 error_code=400: Your plan is limited to 1 convert options",
+  "response_status": {
+    "timestamp": "2026-11-29T15:25:15.311Z",
+    "error_code": 400,
+    "error_message": "Your plan is limited to 1 convert options",
+    "elapsed": 0,
+    "credit_count": 0,
+    "notice": null
+  },
+  "response_data_excerpt": null
+}

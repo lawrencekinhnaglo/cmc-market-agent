@@ -144,6 +144,23 @@ def _screen_intent(lower: str, text: str) -> dict[str, Any] | None:
     args: dict[str, Any] = {"sort": sort, "sort_dir": sort_dir, "limit": limit}
     if tag:
         args["tag"] = tag
+    # "Top gainers/losers" in chat defaults to a modest 24h volume floor so the
+    # demo is not dominated by illiquid +billions-% names. The unfiltered
+    # listings sort remains available when the user asks for it, or via the
+    # screen_listings tool without volume_24h_min.
+    wants_unfiltered = any(
+        phrase in lower
+        for phrase in (
+            "unfiltered",
+            "no volume filter",
+            "without a volume filter",
+            "including illiquid",
+            "any volume",
+            "zero volume",
+        )
+    )
+    if sort == "percent_change_24h" and not wants_unfiltered:
+        args["volume_24h_min"] = 100_000
     return {"name": "screen_listings", "arguments": args}
 
 

@@ -1,0 +1,27 @@
+{
+  "label": "REDACTED real Pro API call \u2014 paste-ready for the README evidence section",
+  "captured_at_utc": "2026-11-29T15:21:05.656713Z",
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v1/altcoin-season-index/latest",
+    "params": {},
+    "headers": {
+      "Accept": "application/json",
+      "X-CMC_PRO_API_KEY": "[REDACTED]"
+    }
+  },
+  "ok": true,
+  "error": null,
+  "response_status": {
+    "timestamp": "2026-11-29T15:21:05.558Z",
+    "error_code": 0,
+    "error_message": null,
+    "elapsed": 2,
+    "credit_count": 1,
+    "notice": null
+  },
+  "response_data_excerpt": {
+    "altcoin_index": 61,
+    "altcoin_marketcap": 849130130401.0
+  }
+}

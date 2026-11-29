@@ -1,0 +1,54 @@
+{
+  "label": "REDACTED real Pro API call \u2014 paste-ready for the README evidence section",
+  "captured_at_utc": "2026-11-29T15:21:03.921532Z",
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v1/global-metrics/quotes/latest",
+    "params": {
+      "convert": "USD"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "X-CMC_PRO_API_KEY": "[REDACTED]"
+    }
+  },
+  "ok": true,
+  "error": null,
+  "response_status": {
+    "timestamp": "2026-11-29T15:21:03.820Z",
+    "error_code": 0,
+    "error_message": null,
+    "elapsed": 36,
+    "credit_count": 1,
+    "notice": null
+  },
+  "response_data_excerpt": {
+    "quote": {
+      "USD": {
+        "total_market_cap": 2054651396902.2087,
+        "total_volume_24h": 44302003337.05,
+        "total_volume_24h_reported": 296642996781.98,
+        "altcoin_volume_24h": 26735023405.568386,
+        "altcoin_volume_24h_reported": 184411298408.02542,
+        "altcoin_market_cap": 849688749395.6519,
+        "defi_volume_24h": 7349714103.73185,
+        "defi_market_cap": 60523267530.33981,
+        "defi_volume_24h_reported": 62579196086.261665,
+        "defi_24h_percentage_change": -13.1521588624,
+        "stablecoin_volume_24h": 44047542255.785286,
+        "stablecoin_volume_24h_reported": 287821249974.76495,
+        "stablecoin_market_cap": 267137261659.35025,
+        "stablecoin_24h_percentage_change": -14.9984382494,
+        "derivatives_volume_24h": 399009683121.2653,
+        "derivatives_volume_24h_reported": 422008482480.8047,
+        "derivatives_24h_percentage_change": -11.487202707,
+        "total_market_cap_yesterday": 2040430465764.5088,
+        "total_volume_24h_yesterday": 48951119932.22,
+        "total_market_cap_yesterday_percentage_change": 0.6969574,
+        "total_volume_24h_yesterday_percentage_change": -9.49746727,
+        "last_updated": "2026-11-29T15:19:59.999Z"
+      }
+    },
+    "btc_dominance": 58.645600383757
+  }
+}

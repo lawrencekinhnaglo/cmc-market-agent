@@ -1,0 +1,292 @@
+{
+  "label": "REDACTED real Pro API call \u2014 paste-ready for the README evidence section",
+  "captured_at_utc": "2026-11-29T15:25:14.590536Z",
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v3/cryptocurrency/listings/latest",
+    "params": {
+      "sort": "percent_change_24h",
+      "sort_dir": "desc",
+      "limit": 5,
+      "convert": "USD"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "X-CMC_PRO_API_KEY": "[REDACTED]"
+    }
+  },
+  "ok": true,
+  "error": null,
+  "response_status": {
+    "timestamp": "2026-11-29T15:25:14.478Z",
+    "error_code": "0",
+    "error_message": "",
+    "elapsed": 12,
+    "credit_count": 1
+  },
+  "response_data_excerpt": [
+    {
+      "tags": [
+        "ethereum-ecosystem"
+      ],
+      "id": 30826,
+      "name": "Micro GPT",
+      "symbol": "$MICRO",
+      "slug": "micro-gpt",
+      "infinite_supply": false,
+      "circulating_supply": 749486183,
+      "total_supply": 1000000000,
+      "max_supply": 1000000000,
+      "date_added": "2024-04-22T16:20:22.000Z",
+      "num_market_pairs": 17,
+      "cmc_rank": 201,
+      "last_updated": "2026-11-29T15:25:03.194Z",
+      "tvl_ratio": null,
+      "platform": {
+        "id": 1027,
+        "slug": "ethereum",
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "token_address": "0x8CEDb0680531d26e62ABdBd0F4c5428b7fDC26d5"
+      },
+      "self_reported_circulating_supply": 800000000,
+      "self_reported_market_cap": 6250652095642.633,
+      "minted_market_cap": 7813315119553.29,
+      "quote": [
+        {
+          "id": 2781,
+          "symbol": "USD",
+          "price": 7813.315119553291,
+          "volume_24h": 0,
+          "volume_change_24h": 0,
+          "cex_volume_24h": 0,
+          "dex_volume_24h": 0,
+          "percent_change_1h": 0,
+          "percent_change_24h": 1232529204.0998347,
+          "percent_change_7d": 1232529204.0998347,
+          "percent_change_30d": 11124987182.965736,
+          "percent_change_60d": 8915341658.603317,
+          "percent_change_90d": 9371643649.8398,
+          "market_cap": 5855971725530.185,
+          "market_cap_dominance": 0,
+          "fully_diluted_market_cap": 7813315119553.29,
+          "minted_market_cap": 7813315119553.29,
+          "tvl": null,
+          "last_updated": "2026-11-29T15:25:03.194Z"
+        }
+      ]
+    },
+    {
+      "tags": [
+        "bnb-chain-ecosystem",
+        "tron20-ecosystem"
+      ],
+      "id": 10720,
+      "name": "Black Phoenix",
+      "symbol": "BPX",
+      "slug": "black-phoenix",
+      "infinite_supply": false,
+      "circulating_supply": 0,
+      "total_supply": 4000000000,
+      "max_supply": 4000000000,
+      "date_added": "2021-06-30T00:00:00.000Z",
+      "num_market_pairs": 13,
+      "cmc_rank": 3997,
+      "last_updated": "2026-11-29T15:25:03.194Z",
+      "tvl_ratio": null,
+      "platform": {
+        "id": 1839,
+        "slug": "bnb",
+        "name": "BNB Smart Chain (BEP20)",
+        "symbol": "BNB",
+        "token_address": "0x4e22ab2bbcb3e7f74249c87f62bb35ef92c3d964"
+      },
+      "self_reported_circulating_supply": 1539556079,
+      "self_reported_market_cap": 122410100.57837257,
+      "minted_market_cap": 318039991.52,
+      "quote": [
+        {
+          "id": 2781,
+          "symbol": "USD",
+          "price": 0.07950999788061151,
+          "volume_24h": 4375347.313075454,
+          "volume_change_24h": -51.167645296536,
+          "cex_volume_24h": 4375347.313075454,
+          "dex_volume_24h": 0,
+          "percent_change_1h": 3.766498303493,
+          "percent_change_24h": 2984.188121496977,
+          "percent_change_7d": -97.170092469308,
+          "percent_change_30d": 29.454664040397,
+          "percent_change_60d": -20.540539346586,
+          "percent_change_90d": 2048.47491794106,
+          "market_cap": 0,
+          "market_cap_dominance": 0,
+          "fully_diluted_market_cap": 318039991.52,
+          "minted_market_cap": 318039991.52,
+          "tvl": null,
+          "last_updated": "2026-11-29T15:25:03.194Z"
+        }
+      ]
+    },
+    {
+      "tags": [
+        "defi",
+        "ethereum-ecosystem",
+        "governance",
+        "lending-borowing",
+        "bnb-chain-ecosystem"
+      ],
+      "id": 4118,
+      "name": "ForTube",
+      "symbol": "FOR",
+      "slug": "the-force-protocol",
+      "infinite_supply": false,
+      "circulating_supply": 795000000,
+      "total_supply": 1000000000,
+      "max_supply": 1000000000,
+      "date_added": "2019-07-17T00:00:00.000Z",
+      "num_market_pairs": 69,
+      "cmc_rank": 1881,
+      "last_updated": "2026-11-29T15:25:03.140Z",
+      "tvl_ratio": null,
+      "platform": {
+        "id": 1027,
+        "slug": "ethereum",
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "token_address": "0x1fcdce58959f536621d76f5b7ffb955baa5a672f"
+      },
+      "self_reported_circulating_supply": 783450000,
+      "self_reported_market_cap": 873809.4173760689,
+      "minted_market_cap": 1115335.27,
+      "quote": [
+        {
+          "id": 2781,
+          "symbol": "USD",
+          "price": 0.0011153352701207082,
+          "volume_24h": 0,
+          "volume_change_24h": 0,
+          "cex_volume_24h": 0,
+          "dex_volume_24h": 0,
+          "percent_change_1h": 0.549003292779,
+          "percent_change_24h": 2850.450555426425,
+          "percent_change_7d": 2902.354093667633,
+          "percent_change_30d": 2378.016265769568,
+          "percent_change_60d": 1898.667413368843,
+          "percent_change_90d": 1878.233523987129,
+          "market_cap": 886691.5397459631,
+          "market_cap_dominance": 0,
+          "fully_diluted_market_cap": 1115335.27,
+          "minted_market_cap": 1115335.27,
+          "tvl": null,
+          "last_updated": "2026-11-29T15:25:03.140Z"
+        }
+      ]
+    },
+    {
+      "tags": [
+        "collectibles-nfts",
+        "ethereum-ecosystem"
+      ],
+      "id": 7805,
+      "name": "Muse",
+      "symbol": "MUSE",
+      "slug": "muse",
+      "infinite_supply": false,
+      "circulating_supply": 508554,
+      "total_supply": 676783.90037742,
+      "max_supply": 950001,
+      "date_added": "2020-11-29T00:00:00.000Z",
+      "num_market_pairs": 16,
+      "cmc_rank": 1694,
+      "last_updated": "2026-11-29T15:25:03.168Z",
+      "tvl_ratio": null,
+      "platform": {
+        "id": 1027,
+        "slug": "ethereum",
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "token_address": "0xb6ca7399b4f9ca56fc27cbff44f4d2e4eef1fc81"
+      },
+      "self_reported_circulating_supply": null,
+      "self_reported_market_cap": null,
+      "minted_market_cap": 1733260.27,
+      "quote": [
+        {
+          "id": 2781,
+          "symbol": "USD",
+          "price": 2.56102468396412,
+          "volume_24h": 0,
+          "volume_change_24h": -100,
+          "cex_volume_24h": 0,
+          "dex_volume_24h": 0,
+          "percent_change_1h": 0.549003292779,
+          "percent_change_24h": 1900.794888763511,
+          "percent_change_7d": 1892.818824827875,
+          "percent_change_30d": 1249.216980519818,
+          "percent_change_60d": 716.217447633926,
+          "percent_change_90d": 652.958249610666,
+          "market_cap": 1302419.347128689,
+          "market_cap_dominance": 0,
+          "fully_diluted_market_cap": 2432976.01,
+          "minted_market_cap": 1733260.27,
+          "tvl": null,
+          "last_updated": "2026-11-29T15:25:03.168Z"
+        }
+      ]
+    },
+    {
+      "tags": [
+        "ethereum-ecosystem",
+        "bnb-chain-ecosystem",
+        "base-ecosystem"
+      ],
+      "id": 24302,
+      "name": "Switch",
+      "symbol": "SWITCH",
+      "slug": "switch-reward-card",
+      "infinite_supply": false,
+      "circulating_supply": 0,
+      "total_supply": 43995491409.72756,
+      "max_supply": 50000000000,
+      "date_added": "2023-04-07T15:17:51.000Z",
+      "num_market_pairs": 29,
+      "cmc_rank": 6039,
+      "last_updated": "2026-11-29T15:25:03.183Z",
+      "tvl_ratio": null,
+      "platform": {
+        "id": 1027,
+        "slug": "ethereum",
+        "name": "Ethereum",
+        "symbol": "ETH",
+        "token_address": "0xb10cc888cb2cce7036f4c7ecad8a57da16161338"
+      },
+      "self_reported_circulating_supply": 43995491409.73,
+      "self_reported_market_cap": 28871091.930600513,
+      "minted_market_cap": 28871091.93,
+      "quote": [
+        {
+          "id": 2781,
+          "symbol": "USD",
+          "price": 0.000656228422629129,
+          "volume_24h": 0,
+          "volume_change_24h": 0,
+          "cex_volume_24h": 0,
+          "dex_volume_24h": 0,
+          "percent_change_1h": 0,
+          "percent_change_24h": 1574.941913433341,
+          "percent_change_7d": 1533.340330223606,
+          "percent_change_30d": 1320.503760030055,
+          "percent_change_60d": 706.501358878373,
+          "percent_change_90d": 274.433817284052,
+          "market_cap": 0,
+          "market_cap_dominance": 0,
+          "fully_diluted_market_cap": 32811421.13,
+          "minted_market_cap": 28871091.93,
+          "tvl": null,
+          "last_updated": "2026-11-29T15:25:03.183Z"
+        }
+      ]
+    }
+  ]
+}

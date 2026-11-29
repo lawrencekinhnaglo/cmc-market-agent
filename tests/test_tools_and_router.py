@@ -119,6 +119,10 @@ def test_router_intents():
     assert route("Show today's top 5 gainers")[0]["arguments"]["sort"] == "percent_change_24h"
     gainers = route("Show today's top 5 gainers")[0]
     assert "tag" not in gainers["arguments"]
+    assert gainers["arguments"]["volume_24h_min"] == 100_000
+    unfiltered = route("Show today's unfiltered top 5 gainers")[0]
+    assert unfiltered["arguments"]["sort"] == "percent_change_24h"
+    assert "volume_24h_min" not in unfiltered["arguments"]
     assert route("defi coins")[0]["arguments"]["tag"] == "defi"
     assert route("What's the Fear and Greed backdrop?")[0]["name"] == "get_market_backdrop"
     assert route("Tell me about Bitcoin")[0]["name"] == "get_asset_profile"
@@ -150,3 +154,53 @@ def test_listings_non_gainers_sort_documents_market_cap_snapshot_limit():
     assert scope["snapshot_size"] == 15
     assert "not a global CMC ranking" in (scope.get("note") or "")
 
+
+
+def test_multi_convert_falls_back_when_plan_allows_only_one(monkeypatch):
+    from cmc_market_agent.cmc_client import CmcApiError, CmcClient, DataMode
+
+    client = CmcClient(mode=DataMode.FIXTURES)
+    seen: list[str] = []
+
+    def fake_request(path, params):
+        convert = str(params.get("convert") or "")
+        seen.append(convert)
+        if "," in convert:
+            raise CmcApiError(
+                "CMC error_code=400: Your plan is limited to 1 convert options",
+                status_code=400,
+                error_code=400,
+            )
+        return {
+            "status": {"error_code": 0, "credit_count": 1},
+            "data": {
+                "id": 1,
+                "symbol": "BTC",
+                "name": "Bitcoin",
+                "amount": 1,
+                "quote": {convert: {"price": 100 if convert == "USD" else 2, "last_updated": "t"}},
+            },
+            "_meta": {"data_mode": "pro", "path": path, "params": params},
+        }
+
+    monkeypatch.setattr(client, "request", fake_request)
+    payload = client.price_conversion(amount=1, symbol="BTC", convert="USD,ETH")
+    assert payload["_single_convert_fallback"] is True
+    assert payload["data"]["quote"]["USD"]["price"] == 100
+    assert payload["data"]["quote"]["ETH"]["price"] == 2
+    assert seen[0] == "USD,ETH"
+    assert "USD" in seen and "ETH" in seen
+
+
+def test_gainers_volume_floor_uses_snapshot_then_slices():
+    desk = MarketDesk()
+    result = desk.screen_listings(
+        sort="percent_change_24h", sort_dir="desc", limit=5, volume_24h_min=100_000
+    )
+    assert result["ok"]
+    rows = result["data"]["listings"]
+    assert 1 <= len(rows) <= 5
+    for row in rows:
+        assert row["volume_24h"] is not None and float(row["volume_24h"]) >= 100_000
+    changes = [row["percent_change_24h"] for row in rows]
+    assert changes == sorted(changes, reverse=True)

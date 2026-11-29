@@ -50,7 +50,9 @@ def _base_evidence(path: str, params: dict[str, Any] | None, payload: dict[str, 
     data = (payload or {}).get("data") if payload else None
     excerpt: Any = None
     if isinstance(data, list):
-        excerpt = data[:2]
+        # Listings evidence should show the requested rows (limit=5), not a 2-row slice.
+        cap = 5 if path.endswith("/listings/latest") else 2
+        excerpt = data[:cap]
     elif isinstance(data, dict):
         # Keep a short excerpt: first two keys for map-shaped payloads.
         keys = list(data.keys())[:2]
@@ -146,7 +148,9 @@ def main() -> int:
                 path,
                 params,
                 None,
-                error=f"CmcApiError status_code={exc.status_code} error_code={exc.error_code}",
+                error=(
+                    f"CmcApiError status_code={exc.status_code} error_code={exc.error_code}: {exc}"
+                ),
             )
             # The exception message is constructed by the client and must not contain the key;
             # still redact before write.
