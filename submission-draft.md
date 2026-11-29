@@ -12,9 +12,7 @@ AI Agents and Automation
 
 ## Public GitHub URL
 
-Placeholder (repo is not public yet; do not treat this as a live URL):
-
-`https://github.com/lawrencekinhnaglo/cmc-market-agent`
+https://github.com/lawrencekinhnaglo/cmc-market-agent
 
 Official participant: Lawrence Macquarie. The intended GitHub account is `lawrencekinhnaglo`. The repo name `cmc-market-agent` matches this project’s directory and package name.
 
@@ -73,6 +71,6 @@ These were first verified against the Keyless Public API (same JSON envelope as 
 
 - DoraHacks builder-profile fields (organization, community, intro, auto-generated display name)
 - Metrics that were not measured (latency, credit use on a paid plan, user counts, accuracy scores)
-- A public GitHub push or remote (not created)
+- Public GitHub is up; this file is still a DoraHacks draft and has not been submitted
 - An X / `#BuildwithCMC` post (not posted)
 - A submitted DoraHacks build (this file is a draft only)
