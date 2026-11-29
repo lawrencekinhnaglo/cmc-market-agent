@@ -40,7 +40,7 @@ pip install -e ".[dev]"
 python -m cmc_market_agent serve --host 127.0.0.1 --port 8787
 ```
 
-Open [http://127.0.0.1:8787](http://127.0.0.1:8787). Try “Give me a market brief with BTC and ETH” or “Show today’s top 5 gainers”.
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787). Try “Give me a market brief with BTC and ETH” or “Show today’s top 5 gainers”. A fixture-mode screen recording of that walkthrough is in [`demo/market-desk-fixture-demo.mp4`](demo/market-desk-fixture-demo.mp4) (29 Nov 2026, 23:14–23:15 HKT; not live Pro data). Add `?demo=1` to auto-play the same three prompts.
 
 The chat uses a built-in intent router, so the demo works without an LLM key. To have an OpenAI-compatible model choose tools, set `OPENAI_API_KEY` (optional `OPENAI_BASE_URL`, `OPENAI_MODEL`).
 
@@ -134,9 +134,9 @@ A later listings call — `GET /public-api/v3/cryptocurrency/listings/latest?lim
 
 Successful quotes example — `GET /public-api/v3/cryptocurrency/quotes/latest?symbol=BTC,ETH&convert=USD&skip_invalid=true` — HTTP 200 at `2026-11-29T14:27:27.965Z`. The response contained **20** assets that share the BTC or ETH tickers, which is why the agent disambiguates by active status and `cmc_rank`.
 
-### PLACEHOLDER — redacted Pro API request/response
+### Authenticated Pro API capture — not done yet
 
-A Pro API key was **not** available at build time, so there is no authenticated Pro capture here, and none has been invented.
+As of 29 Nov 2026, 23:15 HKT, a Pro API key was **still not** present in the local gitignored `.env`, so there is no authenticated Pro capture in this repo, and none has been invented. Keyless evidence (including a later successful `sort=percent_change_24h` listings call) is in [`evidence/keyless-real-calls/`](evidence/keyless-real-calls/).
 
 After you set `CMC_API_KEY`, run:
 
@@ -179,11 +179,13 @@ After the first authenticated Pro session, note anything else here:
 
 ```
 src/cmc_market_agent/   # client, tools, MCP server, demo API
-web/index.html          # demo chat UI
+web/index.html          # demo chat UI (`?demo=1` auto-plays a short walkthrough)
 fixtures/               # frozen keyless snapshots (labeled, not live)
 evidence/               # real keyless captures + Pro placeholder
-demo-screenshots/       # UI screenshots taken from the local demo
+demo/                   # fixture-mode screen recording of the local UI
+demo-screenshots/       # UI screenshots from that same fixture session
 scripts/capture_pro_evidence.py
+submission-draft.md     # DoraHacks submit-build draft only (not submitted)
 ```
 
 ## Later submission steps (not done in this repo)
@@ -192,7 +194,7 @@ Do these before the deadline, **Thu 10 Dec 2026, 7:59am HKT** (Wed 9 Dec 2026, 2
 
 1. Register on CoinMarketCap API and DoraHacks with the **same email**, and put the key in local `CMC_API_KEY` only.
 2. Publish this repo as a **public GitHub** repository.
-3. Record a short **demo video** (or a deployed link — a local run plus recording is enough; this project is not deployed to a paid host).
+3. A **fixture-mode demo video** already exists at `demo/market-desk-fixture-demo.mp4`. Record a live Pro replacement after the key is in `.env`, or use the fixture recording and say so. This project is not deployed to a paid host.
 4. Submit on DoraHacks, naming every endpoint above, attaching evidence of a real Pro call, and selecting track **AI Agents and Automation**.
 5. Post on X with **#BuildwithCMC** and the DoraHacks project link.
 

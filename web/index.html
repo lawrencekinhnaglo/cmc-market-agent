@@ -24,7 +24,7 @@
       --shadow: 0 12px 40px rgba(18, 33, 28, 0.08);
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
     body {
       background:
         radial-gradient(circle at 0 0, rgba(201, 137, 43, 0.08), transparent 28%),
@@ -36,11 +36,13 @@
     .app {
       max-width: 1240px;
       margin: 0 auto;
-      min-height: 100%;
+      height: 100%;
+      min-height: 0;
       display: grid;
       grid-template-rows: auto 1fr auto;
       padding: 20px 20px 16px;
       gap: 16px;
+      overflow: hidden;
     }
     header {
       display: flex;
@@ -330,7 +332,7 @@
         addMessage("desk", "The local server could not complete that request.");
       } finally {
         send.disabled = false;
-        input.focus();
+        if (!window.__demoPlayback) input.focus();
       }
     }
 
@@ -380,7 +382,7 @@
         copy.textContent = "Using the rate-limited public CMC API. This is live data, but not the Pro key path.";
       } else {
         kicker.textContent = "Fixture snapshot — not live prices";
-        copy.textContent = "Frozen keyless capture from 29 Nov 2026, 22:27–22:30 HKT. Do not treat these prices as current.";
+        copy.textContent = "Frozen keyless captures from 29 Nov 2026 (HKT). Do not treat these prices as current.";
       }
       const backdrop = await fetch("/api/tools/get_market_backdrop", {
         method: "POST",
@@ -396,10 +398,29 @@
       ));
     }
 
-    boot().catch(() => {
-      document.getElementById("modeKicker").textContent = "Server unreachable";
-      document.getElementById("modeCopy").textContent = "Start the local app with python -m cmc_market_agent serve";
-    });
+    async function playDemoIfRequested() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("demo") !== "1") return;
+      window.__demoPlayback = true;
+      const sequence = [
+        "Give me a market brief with BTC and ETH",
+        "What's the price of BTC?",
+        "Show today's top 5 gainers"
+      ];
+      // Hold the landing screen long enough to show the fixture banner, then pause between turns.
+      await new Promise((resolve) => setTimeout(resolve, 6000));
+      for (const text of sequence) {
+        await ask(text);
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+      }
+    }
+
+    boot()
+      .then(playDemoIfRequested)
+      .catch(() => {
+        document.getElementById("modeKicker").textContent = "Server unreachable";
+        document.getElementById("modeCopy").textContent = "Start the local app with python -m cmc_market_agent serve";
+      });
   </script>
 </body>
 </html>
