@@ -8,13 +8,13 @@ Once `CMC_API_KEY` is set (and is a real CoinMarketCap Pro key), run this from t
 CMC_DATA_MODE=pro python scripts/capture_pro_evidence.py
 ```
 
-That script writes `REDACTED_PRO_QUOTES_LATEST.json` with:
+That script writes one redacted JSON file per endpoint the agent uses (quotes, listings with `sort=percent_change_24h`, info, global metrics, Fear & Greed, Altcoin Season, and price-conversion). Each file has:
 
-- method, URL, and query params for `GET /v3/cryptocurrency/quotes/latest`
+- method, URL, and query params
 - the header name `X-CMC_PRO_API_KEY` with the value `[REDACTED]`
-- the real `status` object and a short excerpt of `data`
+- the real `status` object and a short excerpt of `data`, or a redacted error record if that call failed
 
-Paste that file, or a screenshot of the same call from your HTTP client, into the submission. Never commit the raw key.
+A Pro key was still not present when this placeholder was written, so those files are not in the repo until a real capture runs. Never commit the raw key.
 
 Expected request shape (values will come from the live call):
 

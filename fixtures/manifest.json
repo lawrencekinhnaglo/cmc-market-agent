@@ -41,6 +41,13 @@
       "http_status": 200,
       "request": "GET /public-api/v2/cryptocurrency/info?id=1,1027",
       "note": "Snapshot only includes Bitcoin (id 1) and Ethereum (id 1027)."
+    },
+    "/v3/cryptocurrency/listings/latest?sort=percent_change_24h": {
+      "file": "v3_cryptocurrency_listings_latest_percent_change_24h.json",
+      "captured_at_utc": "2026-11-29T15:06:17.884Z",
+      "http_status": 200,
+      "request": "GET /public-api/v3/cryptocurrency/listings/latest?limit=50&sort=percent_change_24h&sort_dir=desc&convert=USD",
+      "note": "Used as the fixture universe when screen_listings is asked for sort=percent_change_24h, so fixture gainers are not a re-sort of the 15-asset market-cap slice. An earlier keyless call with this sort returned HTTP 500 (see evidence/keyless-real-calls/gainers.json); this later call succeeded."
     }
   },
   "not_captured": [
@@ -52,5 +59,21 @@
       "endpoint": "/v3/index/cmc100-latest",
       "reason": "Same keyless 1022 limit at 2026-11-29T14:27:41.851Z. This endpoint is not used by the agent."
     }
-  ]
+  ],
+  "listings_snapshots": {
+    "market_cap": {
+      "file": "v3_cryptocurrency_listings_latest.json",
+      "captured_at_utc": "2026-11-29T14:30:13.714Z",
+      "captured_request": "GET /public-api/v3/cryptocurrency/listings/latest?limit=15&convert=USD&sort=market_cap",
+      "universe_sort": "market_cap",
+      "universe_size": 15
+    },
+    "percent_change_24h": {
+      "file": "v3_cryptocurrency_listings_latest_percent_change_24h.json",
+      "captured_at_utc": "2026-11-29T15:06:17.884Z",
+      "captured_request": "GET /public-api/v3/cryptocurrency/listings/latest?limit=50&sort=percent_change_24h&sort_dir=desc&convert=USD",
+      "universe_sort": "percent_change_24h",
+      "universe_size": 50
+    }
+  }
 }

@@ -18,7 +18,7 @@ This is not financial advice.
 ## What’s useful
 
 - **Quotes** for named assets, with ticker collision handling. Asking for `BTC` does not silently merge Bitcoin with every meme token that reused the ticker.
-- **Screener-style listings**: sort by market cap, 24h change, volume, and filter by tag or ranges.
+- **Screener-style listings**: sort by market cap, 24h change, volume, and filter by tag or ranges. 24h gainers use the listings endpoint’s own `sort=percent_change_24h`, not a local re-sort of the top market-cap names.
 - **Market backdrop**: global market cap and volume, BTC/ETH dominance, Fear & Greed, and the Altcoin Season Index, composed into one briefing.
 - **Asset profiles** (description, links, tags) and **amount conversion**.
 - A **market brief** that stitches backdrop + top of the tape + optional featured quotes.
@@ -128,7 +128,9 @@ The official Python SDK (`coinmarketcap-sdk`) exists and was considered. This pr
 
 On 29 Nov 2026, 22:27–22:30 HKT (14:27–14:30 UTC), this project called the Keyless Public API from the build machine. Raw bodies and headers are in [`evidence/keyless-real-calls/`](evidence/keyless-real-calls/). No `X-CMC_PRO_API_KEY` header was sent.
 
-Successful example — `GET /public-api/v3/cryptocurrency/listings/latest?limit=15&convert=USD&sort=market_cap` — HTTP 200, `status.error_code` `"0"`, `status.timestamp` `2026-11-29T14:30:13.714Z`. The body lists BTC, ETH, USDT, and the rest of the top 15 as of that moment. That snapshot is also the listings fixture.
+Successful example — `GET /public-api/v3/cryptocurrency/listings/latest?limit=15&convert=USD&sort=market_cap` — HTTP 200, `status.error_code` `"0"`, `status.timestamp` `2026-11-29T14:30:13.714Z`. The body lists BTC, ETH, USDT, and the rest of the top 15 as of that moment. That snapshot is the default listings fixture.
+
+A later listings call — `GET /public-api/v3/cryptocurrency/listings/latest?limit=50&sort=percent_change_24h&sort_dir=desc&convert=USD` — HTTP 200 at `2026-11-29T15:06:17.884Z` (23:06 HKT). That 50-row body is the fixture universe for 24h-change sorts, so fixture “top gainers” are not a re-sort of the top-15 market-cap slice. The same sort had returned HTTP 500 earlier the same evening (`evidence/keyless-real-calls/gainers.json`); the successful retry is `gainers50.json`.
 
 Successful quotes example — `GET /public-api/v3/cryptocurrency/quotes/latest?symbol=BTC,ETH&convert=USD&skip_invalid=true` — HTTP 200 at `2026-11-29T14:27:27.965Z`. The response contained **20** assets that share the BTC or ETH tickers, which is why the agent disambiguates by active status and `cmc_rank`.
 
@@ -161,7 +163,7 @@ The live code path for that call is `CmcClient._from_http()` in `src/cmc_market_
 3. **Mixed `quote` shapes.** v3 cryptocurrency quotes/listings return `quote` as an **array** of `{symbol, price, ...}`. v1 global metrics still returns `quote` as a **currency-keyed object** (`{"USD": {...}}`). The client normalizes both.
 4. **Mixed `tags` shapes.** `listings/latest` returned tags as strings (`"layer-1"`). `quotes/latest` returned objects (`{"slug": "layer-1", "name": "...", "category": "..."}`).
 5. **Mixed `error_code` types.** Some endpoints return `"0"` (string), others `0` (int). Status checks compare `str(code) == "0"`.
-6. **A listings sort call returned HTTP 500** (`INTERNAL_SERVER_ERROR`) on keyless `sort=percent_change_24h` immediately after the 429s. A later unsliced top-15 market-cap listings call succeeded. Fixture gainers are therefore sorted locally from that snapshot, not taken from the failed response.
+6. **A listings sort call returned HTTP 500** (`INTERNAL_SERVER_ERROR`) on keyless `sort=percent_change_24h` immediately after the 429s. A later unsliced top-15 market-cap listings call succeeded, and an even later retry of `sort=percent_change_24h&limit=50` (29 Nov 2026, 23:06 HKT) returned HTTP 200. Live Pro/keyless mode now always sends the requested `sort` to `GET /v3/cryptocurrency/listings/latest` rather than re-ranking a short market-cap slice. Fixture mode uses the dedicated 50-row `percent_change_24h` snapshot for 24h gainers, and documents it when a sort has no matching snapshot (it then falls back to the 15-row market-cap slice and says so). Unfiltered 24h gainers include illiquid and zero-market-cap names; pass `volume_24h_min` or `market_cap_min` to tighten. The 50-row fixture is still a frozen snapshot of the first 50 rows, not the entire CMC universe.
 7. **Official SDK env var name.** SDK examples use `CMC_PRO_API_KEY`. This hackathon brief requires `CMC_API_KEY`, so the project implements its own client.
 
 **PLACEHOLDER — add more after a live Pro key is used**

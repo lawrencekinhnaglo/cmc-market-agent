@@ -15,6 +15,7 @@ Base URL: `https://pro-api.coinmarketcap.com/public-api`
 | `info.json` | `GET /v2/cryptocurrency/info?id=1,1027` | 200 | |
 | `convert.json` | `GET /v2/tools/price-conversion?amount=1&symbol=BTC&convert=USD,ETH` | 429 | error_code 1022, anonymous limit |
 | `cmc100.json` | `GET /v3/index/cmc100-latest` | 429 | error_code 1022 (endpoint not used by the agent) |
-| `gainers.json` | `GET /v3/cryptocurrency/listings/latest?limit=5&sort=percent_change_24h&sort_dir=desc&convert=USD` | 500 | `INTERNAL_SERVER_ERROR`, after the 429s |
+| `gainers.json` | `GET /v3/cryptocurrency/listings/latest?limit=5&sort=percent_change_24h&sort_dir=desc&convert=USD` | 500 | `INTERNAL_SERVER_ERROR`, after the 429s, at 14:27:43 UTC |
+| `gainers50.json` | `GET /v3/cryptocurrency/listings/latest?limit=50&sort=percent_change_24h&sort_dir=desc&convert=USD` | 200 | Later retry at 23:06 HKT / 15:06:17 UTC. Used as the fixture universe for 24h-change sorts. Unfiltered; includes illiquid names. |
 
 Matching `*.headers` files are the raw HTTP response headers from those calls. No API key was sent or received.

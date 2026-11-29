@@ -38,7 +38,54 @@ def web_dir() -> Path:
     return project_root() / "web"
 
 
+_DOTENV_MTIME: float | None = None
+
+
+def load_local_env() -> None:
+    """Load a gitignored repo-root .env into os.environ.
+
+    Existing environment variables always win. Values are never logged or returned.
+    A later write to .env is picked up on the next call; an unchanged file is not
+    reapplied, so an explicit unset in the process environment sticks.
+    """
+    global _DOTENV_MTIME
+    path = project_root() / ".env"
+    if not path.is_file():
+        return
+    try:
+        mtime = path.stat().st_mtime
+    except OSError:
+        return
+    if _DOTENV_MTIME is not None and mtime <= _DOTENV_MTIME:
+        return
+    try:
+        raw_lines = path.read_text().splitlines()
+    except OSError:
+        return
+    for line in raw_lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("export "):
+            stripped = stripped[7:].strip()
+        if "=" not in stripped:
+            continue
+        key, value = stripped.split("=", 1)
+        key = key.strip()
+        if not key or not key.replace("_", "").isalnum() or key[0].isdigit():
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+            value = value[1:-1]
+        if key not in os.environ:
+            os.environ[key] = value
+    _DOTENV_MTIME = mtime
+
+
 def get_api_key() -> str | None:
+    # Do not load a developer .env while tests are running; tests control the env themselves.
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        load_local_env()
     key = os.environ.get(API_KEY_ENV, "").strip()
     return key or None
 

@@ -61,6 +61,9 @@ def _format_listings(result: dict[str, Any]) -> str:
         lines.append(_asset_line(row, include_rank=True))
     if len(lines) == 2:
         lines.append("No listings matched those filters in this data source.")
+    if data.get("sort_note"):
+        lines.append("")
+        lines.append(data["sort_note"])
     return "\n".join(lines)
 
 

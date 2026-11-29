@@ -63,11 +63,13 @@ class CmcClient:
         else:
             payload = self._from_http(path, clean)
         payload = dict(payload)
+        extra_meta = payload.pop("_fixture_meta", {})
         payload["_meta"] = {
             "data_mode": self.mode.value,
             "path": path,
             "params": clean,
             **self._capture_meta(path),
+            **extra_meta,
         }
         return payload
 
@@ -183,6 +185,11 @@ class CmcClient:
         if path == "/v2/tools/price-conversion":
             return self._fixture_conversion(params)
 
+        if path == "/v3/cryptocurrency/listings/latest":
+            spec = self._listings_snapshot_spec(params)
+            payload = _read_json(fixtures_dir() / spec["file"])
+            return self._filter_listings_fixture(payload, params, spec)
+
         files = (self._manifest.get("files") or {})
         entry = files.get(path)
         if not entry:
@@ -190,8 +197,6 @@ class CmcClient:
         payload = _read_json(fixtures_dir() / entry["file"])
         if path == "/v3/cryptocurrency/quotes/latest":
             payload = self._filter_quotes_fixture(payload, params)
-        elif path == "/v3/cryptocurrency/listings/latest":
-            payload = self._filter_listings_fixture(payload, params)
         elif path == "/v2/cryptocurrency/info":
             payload = self._filter_info_fixture(payload, params)
         return payload
@@ -214,14 +219,52 @@ class CmcClient:
         result["status"] = dict(payload.get("status") or {})
         return result
 
-    def _filter_listings_fixture(self, payload: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
+    def _listings_snapshot_spec(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Pick the fixture listings snapshot that matches the requested sort when one exists.
+
+        Live Pro/keyless calls send sort= to /v3/cryptocurrency/listings/latest. Fixture
+        mode cannot do that, so a percent_change_24h request uses the snapshot captured
+        with that same sort rather than re-ranking the short market-cap slice.
+        """
+        sort = str(params.get("sort") or "market_cap")
+        snapshots = self._manifest.get("listings_snapshots") or {}
+        if sort in snapshots:
+            spec = dict(snapshots[sort])
+            spec["requested_sort"] = sort
+            spec["sort_mismatch"] = False
+            return spec
+        if "market_cap" in snapshots:
+            spec = dict(snapshots["market_cap"])
+            spec["requested_sort"] = sort
+            spec["sort_mismatch"] = sort != "market_cap"
+            return spec
+        entry = (self._manifest.get("files") or {}).get("/v3/cryptocurrency/listings/latest") or {}
+        if not entry.get("file"):
+            raise CmcApiError("No listings fixture captured. Use a live key or keyless mode.")
+        return {
+            "file": entry["file"],
+            "captured_at_utc": entry.get("captured_at_utc"),
+            "captured_request": entry.get("request"),
+            "universe_sort": "market_cap",
+            "requested_sort": sort,
+            "sort_mismatch": sort != "market_cap",
+        }
+
+    def _filter_listings_fixture(
+        self,
+        payload: dict[str, Any],
+        params: dict[str, Any],
+        spec: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         convert = str(params.get("convert") or "USD").upper()
         if convert and convert != "USD":
             raise CmcApiError(
                 "The fixture snapshot only includes USD quotes. "
                 "Set CMC_API_KEY (or CMC_DATA_MODE=keyless) for other convert currencies."
             )
+        spec = spec or self._listings_snapshot_spec(params)
         assets = list(as_asset_list(payload.get("data")))
+        snapshot_size = len(assets)
         assets = [item for item in assets if _passes_listing_filters(item, params, convert)]
         sort_field = str(params.get("sort") or "market_cap")
         reverse = str(params.get("sort_dir") or "desc").lower() != "asc"
@@ -233,7 +276,39 @@ class CmcClient:
         result["data"] = sliced
         status = dict(payload.get("status") or {})
         status["total_count"] = len(assets)
+        captured_request = spec.get("captured_request") or "a frozen listings snapshot"
+        universe_sort = spec.get("universe_sort") or "market_cap"
+        if spec.get("sort_mismatch"):
+            notice = (
+                f"FIXTURE: no snapshot was captured with sort={sort_field}. "
+                f"These rows are sorted locally among the {snapshot_size} assets in "
+                f"{captured_request}. That is not a global CMC ranking for {sort_field}."
+            )
+        else:
+            notice = (
+                f"FIXTURE: these rows come from a frozen snapshot of "
+                f"{captured_request} ({snapshot_size} assets, captured sort={universe_sort}), "
+                "not a live listings call. Filters and pagination are applied locally to that snapshot."
+            )
+        status["notice"] = notice
         result["status"] = status
+        result["_fixture_meta"] = {
+            "fixture": True,
+            "captured_at_utc": spec.get("captured_at_utc"),
+            "disclaimer": (
+                "FIXTURE SNAPSHOT — not live market data. "
+                f"Captured from the Keyless Public API at {spec.get('captured_at_utc') or 'unknown time'}."
+            ),
+            "sort_scope": {
+                "mode": "fixture_snapshot",
+                "snapshot_size": snapshot_size,
+                "snapshot_sort": universe_sort,
+                "requested_sort": sort_field,
+                "matched_snapshot": not spec.get("sort_mismatch"),
+                "captured_request": captured_request,
+                "note": notice,
+            },
+        }
         return result
 
     def _filter_info_fixture(self, payload: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:
@@ -318,10 +393,24 @@ class CmcClient:
         }
 
     def _listings_snapshot_assets(self) -> list[dict[str, Any]]:
-        path = fixtures_dir() / "v3_cryptocurrency_listings_latest.json"
-        if not path.is_file():
-            return []
-        return as_asset_list(_read_json(path).get("data"))
+        assets: list[dict[str, Any]] = []
+        seen: set[Any] = set()
+        snapshots = self._manifest.get("listings_snapshots") or {}
+        files = [spec.get("file") for spec in snapshots.values()]
+        files.append("v3_cryptocurrency_listings_latest.json")
+        for name in files:
+            if not name:
+                continue
+            path = fixtures_dir() / name
+            if not path.is_file():
+                continue
+            for item in as_asset_list(_read_json(path).get("data")):
+                key = item.get("id")
+                if key in seen:
+                    continue
+                seen.add(key)
+                assets.append(item)
+        return assets
 
     def _load_manifest(self) -> dict[str, Any]:
         path = fixtures_dir() / "manifest.json"

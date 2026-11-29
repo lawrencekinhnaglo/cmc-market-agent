@@ -63,7 +63,12 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "description": (
             "Screener over the latest CMC listings: rank, sort, and filter the market. "
             "Use for top gainers/losers, volume leaders, tagged sectors (defi, layer-1), "
-            "or price/market-cap ranges. Uses GET /v3/cryptocurrency/listings/latest."
+            "or price/market-cap ranges. Live Pro/keyless mode sends sort/sort_dir/limit "
+            "to GET /v3/cryptocurrency/listings/latest so percent_change_24h is a server-side "
+            "ranking, not a local re-sort of a top-market-cap slice. Unfiltered 24h gainers "
+            "can include illiquid or zero market-cap names; pass volume_24h_min or "
+            "market_cap_min to tighten. Fixture mode uses a snapshot captured with the "
+            "requested sort when one exists."
         ),
         "parameters": {
             "type": "object",
@@ -282,17 +287,30 @@ class MarketDesk:
             percent_change_24h_max=percent_change_24h_max,
         )
         rows = [summarize_asset(item, convert) for item in as_asset_list(payload.get("data"))]
-        return _ok(
-            "screen_listings",
-            payload,
-            {
-                "sort": sort,
-                "sort_dir": sort_dir,
-                "tag": tag,
-                "listings": rows,
-                "returned": len(rows),
-            },
-        )
+        meta = payload.get("_meta") or {}
+        sort_scope = meta.get("sort_scope")
+        if not sort_scope and self.client.mode is not DataMode.FIXTURES:
+            sort_scope = {
+                "mode": "endpoint",
+                "requested_sort": sort,
+                "matched_snapshot": True,
+                "note": (
+                    "Ranked by GET /v3/cryptocurrency/listings/latest with the requested "
+                    "sort (not a local re-sort of a short top-market-cap slice). "
+                    "Unfiltered percent_change_24h results can include illiquid or zero "
+                    "market-cap assets; pass volume_24h_min or market_cap_min to tighten."
+                ),
+            }
+        data = {
+            "sort": sort,
+            "sort_dir": sort_dir,
+            "tag": tag,
+            "listings": rows,
+            "returned": len(rows),
+            "sort_scope": sort_scope,
+            "sort_note": (sort_scope or {}).get("note"),
+        }
+        return _ok("screen_listings", payload, data)
 
     def get_asset_profile(
         self,

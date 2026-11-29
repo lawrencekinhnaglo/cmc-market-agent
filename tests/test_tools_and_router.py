@@ -43,6 +43,40 @@ def test_listings_screener_sorts_fixture_snapshot():
     assert 1 <= len(rows) <= 5
     changes = [row["percent_change_24h"] for row in rows]
     assert changes == sorted(changes, reverse=True)
+    scope = gainers["data"]["sort_scope"]
+    assert scope["mode"] == "fixture_snapshot"
+    assert scope["snapshot_sort"] == "percent_change_24h"
+    assert scope["matched_snapshot"] is True
+    assert scope["snapshot_size"] == 50
+    # Must not be a re-sort of the 15-asset market-cap slice.
+    text = format_tool_result(gainers)
+    assert "market-cap slice" not in (scope.get("note") or "").lower() or "percent_change_24h" in (scope.get("note") or "")
+    assert "FIXTURE" in text or "frozen snapshot" in text.lower()
+    # The first row must be the true max 24h change inside the dedicated 50-row snapshot,
+    # and that winner is not in the 15-row market-cap fixture.
+    from pathlib import Path
+    import json
+    from cmc_market_agent.config import fixtures_dir
+    from cmc_market_agent.normalize import as_asset_list, pick_quote
+
+    def max_change(filename: str):
+        payload = json.loads((fixtures_dir() / filename).read_text())
+        best = None
+        for asset in as_asset_list(payload.get("data")):
+            quote = pick_quote(asset, "USD") or {}
+            change = quote.get("percent_change_24h")
+            if change is None:
+                continue
+            if best is None or float(change) > best[0]:
+                best = (float(change), asset.get("id"), asset.get("symbol"))
+        return best
+
+    gainers_best = max_change("v3_cryptocurrency_listings_latest_percent_change_24h.json")
+    mcap_best = max_change("v3_cryptocurrency_listings_latest.json")
+    assert gainers_best is not None and mcap_best is not None
+    assert rows[0]["id"] == gainers_best[1]
+    assert rows[0]["symbol"] == gainers_best[2]
+    assert gainers_best[1] != mcap_best[1]
 
 
 def test_listings_tag_filter_layer_1():
@@ -104,3 +138,15 @@ def test_results_never_include_env_key(monkeypatch):
     dumped = str(result)
     assert "SUPER_SECRET_TEST_KEY_VALUE" not in dumped
     assert os.environ["CMC_API_KEY"] == "SUPER_SECRET_TEST_KEY_VALUE"
+
+def test_listings_non_gainers_sort_documents_market_cap_snapshot_limit():
+    desk = MarketDesk()
+    result = desk.screen_listings(sort="volume_24h", sort_dir="desc", limit=5)
+    assert result["ok"]
+    scope = result["data"]["sort_scope"]
+    assert scope["mode"] == "fixture_snapshot"
+    assert scope["snapshot_sort"] == "market_cap"
+    assert scope["matched_snapshot"] is False
+    assert scope["snapshot_size"] == 15
+    assert "not a global CMC ranking" in (scope.get("note") or "")
+
